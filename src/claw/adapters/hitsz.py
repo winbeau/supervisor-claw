@@ -224,6 +224,14 @@ def _parse_list_cs(html: str, list_url: str) -> list[ListItem]:
                 photo = absolutize(list_url, src)
 
         absurl = absolutize(list_url, href)
+        # faculty.hitsz.edu.cn / homepage.hit.edu.cn 的明文 http:// 端口是死的,
+        # 直连会挂到超时 (~60s/人); 只有 https:// 响应 (faculty 301→https
+        # homepage)。列表页给的 href 多为 http://, 这里强制升级 scheme, 否则
+        # 整轮 crawl 会因为每个 profile 卡 ~60s 而拖到超时。
+        if absurl.startswith("http://"):
+            _host = (urlparse(absurl).hostname or "").lower()
+            if _host in ("faculty.hitsz.edu.cn", "homepage.hit.edu.cn"):
+                absurl = "https://" + absurl[len("http://") :]
         if absurl in seen:
             continue
         seen.add(absurl)
