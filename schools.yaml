@@ -80,6 +80,27 @@ schools:
           - https://ss.pku.edu.cn/sztd/xssbsz/index.htm
           - https://ss.pku.edu.cn/sztd/qygcbssz/index.htm
 
+  - code: pkusz
+    name_cn: 北京大学(深圳)
+    name_en: Peking University Shenzhen Graduate School
+    departments:
+      # CS/AI 师资在 信息工程学院 (School of Electronic and Computer
+      # Engineering) = www.ece.pku.edu.cn。师资按专业方向分三栏:
+      #   - jcdlkxygc.htm  集成电路科学与工程 (微电子, 非 CS/AI — 不收)
+      #   - jsjyyjs.htm    计算机科学与技术 (CS/AI — 我们的范围)
+      #   - txyxxxt.htm    通信与信息系统 (通信, 非 CS/AI — 不收)
+      # 只爬 计算机科学与技术 (jsjyyjs) 一栏, 共 20 PI / 4 页。
+      # VSB 反序分页: 第1页=jsjyyjs.htm, 第2页=jsjyyjs/3.htm,
+      # 第3页=jsjyyjs/2.htm, 第4页(尾页)=jsjyyjs/1.htm。
+      # 列表卡片邮箱大多明文, 少数用 at/dot/[at] 混淆 (extract_email 解得开)。
+      - code: cs
+        name_cn: 信息工程学院 (计算机/AI 方向)
+        list_urls:
+          - https://www.ece.pku.edu.cn/szdw/js1/jsjyyjs.htm
+          - https://www.ece.pku.edu.cn/szdw/js1/jsjyyjs/3.htm
+          - https://www.ece.pku.edu.cn/szdw/js1/jsjyyjs/2.htm
+          - https://www.ece.pku.edu.cn/szdw/js1/jsjyyjs/1.htm
+
   - code: nju
     name_cn: 南京大学
     name_en: Nanjing University
@@ -679,3 +700,94 @@ schools:
           - https://wlkjaqxy.nwpu.edu.cn/jsfc.htm
           # - https://wlkjaqxy.nwpu.edu.cn/szdw.htm  # 当前 404, 待 v0.5 Playwright fetch
           # - https://teacher.nwpu.edu.cn/<id>       # TS-WAF JS-challenge 墙, 待 v0.5 Playwright fetch
+
+  - code: hitsz
+    name_cn: 哈尔滨工业大学(深圳)
+    name_en: Harbin Institute of Technology, Shenzhen
+    departments:
+      # 计算机科学与技术学院 = cs.hitsz.edu.cn. 师资力量名录 /szll1.htm 是一个
+      # *静态* CMS 单页：div.teacher-card 卡片网格，每张卡 = 一个
+      # <a class="card" href=...><img alt=姓名><p.teacher-name><p.teacher-title>，
+      # 共 ~102 个 PI。名录里同时内嵌一个 `var jslb_data=[...]` JS 数组 (拼音
+      # 索引切换用) 和一个空模板字面量，adapter 解析预渲染的静态卡片、忽略 JS。
+      # **没有分页** —— 全院师资在这一页。曾以为有 /szll/qzjs/N.htm 全职教师
+      # 分页，但 /szll/qzjs/4.htm 实测 404；roster 单页已含全部。
+      #
+      # profile 链接三类：
+      #   - 96 → faculty.hitsz.edu.cn/<id> (中央 "教师空间展示系统"，301 跳到
+      #          homepage.hit.edu.cn/<id>，跳转目标静态可解析结构化字段)
+      #   - 5  → homepage.hit.edu.cn/<id>  (校本部双聘 PI，同模板)
+      #   - 1  → info/1191/<id>.htm        (站内详情文章，贾小华)
+      #
+      # profile 页 (homepage.hit.edu.cn 教师个人主页) 默认 tab 静态可拿：
+      # h3.chineseName(姓名) / span.user-label(研究方向) / span.user-position
+      # (目前就职) / p.EmailText(邮箱，**字符倒序混淆**，adapter 反转后再解析) /
+      # img.img-thumbnail(头像)。**散文简介在 JS 子 tab**，bio_text 走 stealth /
+      # v0.3 DeepSeek enricher 补全。
+      - code: cs
+        name_cn: 计算机科学与技术学院
+        list_urls:
+          - http://cs.hitsz.edu.cn/szll1.htm
+
+  - code: thsz
+    name_cn: 清华大学(深圳)
+    name_en: Tsinghua Shenzhen International Graduate School
+    departments:
+      # 清华深圳国际研究生院 (SIGS) 按"研究院/学科"而非传统院系组织师资。
+      # www.sigs.tsinghua.edu.cn 是 Sudy-CMS 师资搜索 SPA：每个学科 landing
+      # 页 (/4984/list.htm 计算机, /sjyxxyjy/list.htm 数据与信息研究院) 都只是
+      # 导航壳, 不含师资卡片。真正的全院师资目录是 /7644/list.htm (师资队伍),
+      # 卡片由 teacher_search.js 通过 POST /_wp3services/generalQuery?
+      # queryObj=teacherHome (siteId=3) 拉 JSON 渲染 (Fudan-cs / ShanghaiTech
+      # 同款骨架)。adapter 嗅探 JSON envelope, 直接解析 data[]。
+      # 关键字段: title=姓名, cnUrl=个人页, email/phone 明文, exField1=职称,
+      # exField4=研究院/学部, exField5=学科, exField8=导师类型。
+      #
+      # cs / dii 高度重叠 (cs 是 dii 的子集), pipeline 按 (school,name,email)
+      # 去重 —— adapter 内不去重, 各自忠实解析。
+      #
+      # cs = 学科 "计算机科学与技术" (exField5=, ~13 PI)
+      - code: cs
+        name_cn: 计算机科学与技术
+        list_urls:
+          - url: https://www.sigs.tsinghua.edu.cn/_wp3services/generalQuery?queryObj=teacherHome
+            method: POST
+            data:
+              siteId: '3'
+              pageIndex: '1'
+              rows: '999'
+              articleType: '1'
+              level: '1'
+              conditions: '[{"conditions":[{"field":"published","value":"1","judge":"="},{"field":"exField5","value":"计算机科学与技术","judge":"="}]}]'
+              orders: '[{"field":"firstLetter","type":"asc"}]'
+              returnInfos: '[{"field":"title","name":"title"},{"field":"headerPic","name":"headerPic"},{"field":"cnUrl","name":"cnUrl"},{"field":"phone","name":"phone"},{"field":"email","name":"email"},{"field":"fax","name":"fax"},{"field":"exField1","name":"exField1"},{"field":"exField2","name":"exField2"},{"field":"exField3","name":"exField3"},{"field":"exField4","name":"exField4"},{"field":"exField5","name":"exField5"},{"field":"exField7","name":"exField7"},{"field":"exField8","name":"exField8"}]'
+            headers:
+              X-Requested-With: XMLHttpRequest
+              Referer: https://www.sigs.tsinghua.edu.cn/7644/list.htm
+      # dii = 研究院 "数据与信息研究院" (exField4 like %数据与信息研究院%, ~69 PI)
+      - code: dii
+        name_cn: 数据与信息研究院
+        list_urls:
+          - url: https://www.sigs.tsinghua.edu.cn/_wp3services/generalQuery?queryObj=teacherHome
+            method: POST
+            data:
+              siteId: '3'
+              pageIndex: '1'
+              rows: '999'
+              articleType: '1'
+              level: '1'
+              conditions: '[{"conditions":[{"field":"published","value":"1","judge":"="},{"field":"exField4","value":"%数据与信息研究院%","judge":"like"}]}]'
+              orders: '[{"field":"firstLetter","type":"asc"}]'
+              returnInfos: '[{"field":"title","name":"title"},{"field":"headerPic","name":"headerPic"},{"field":"cnUrl","name":"cnUrl"},{"field":"phone","name":"phone"},{"field":"email","name":"email"},{"field":"fax","name":"fax"},{"field":"exField1","name":"exField1"},{"field":"exField2","name":"exField2"},{"field":"exField3","name":"exField3"},{"field":"exField4","name":"exField4"},{"field":"exField5","name":"exField5"},{"field":"exField7","name":"exField7"},{"field":"exField8","name":"exField8"}]'
+            headers:
+              X-Requested-With: XMLHttpRequest
+              Referer: https://www.sigs.tsinghua.edu.cn/7644/list.htm
+      # ai = 人工智能硕士项目师资, 独立站点 ai.sigs.tsinghua.edu.cn/faculty.
+      # **known limitation (v0.x)**: 该 host 从 VPS / WebFetch egress 都无法
+      # 解析 (geo-restricted), 未能抓到 fixture; profile 页是 /faculty/info/<int>.
+      # adapter 提供 best-effort 静态解析 (/faculty/info/N 锚点); 若实为纯 SPA
+      # 则返回 [], 需 Playwright / 中国境内机器重抓。
+      - code: ai
+        name_cn: 人工智能硕士项目师资
+        list_urls:
+          - https://ai.sigs.tsinghua.edu.cn/faculty

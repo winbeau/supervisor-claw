@@ -33,3 +33,6 @@ web-ui/.vite/
 # Playwright
 playwright-report/
 test-results/
+
+# Claude Code agent worktrees
+.claude/worktrees/
